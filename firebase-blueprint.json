@@ -1,0 +1,200 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Compte utilisateur BÂTI EXPRESS (client, vendeur ou installateur). Les privilèges admin sont gérés hors profil.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID du propriétaire" },
+        "fullName": { "type": "string", "description": "Nom complet" },
+        "email": { "type": "string", "description": "Adresse email (PII)" },
+        "phone": { "type": "string", "description": "Numéro de téléphone Togo (+228)" },
+        "district": { "type": "string", "description": "Quartier à Lomé" },
+        "address": { "type": "string", "description": "Adresse de livraison par défaut" },
+        "accountType": { "type": "string", "enum": ["client", "seller", "installer"] },
+        "suspended": { "type": "boolean", "description": "Statut de suspension (admin uniquement)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Horodatage serveur (FieldValue.serverTimestamp())" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Horodatage serveur (FieldValue.serverTimestamp())" }
+      },
+      "required": ["userId", "fullName", "accountType", "suspended", "createdAt", "updatedAt"]
+    },
+    "SellerProfile": {
+      "title": "SellerProfile",
+      "description": "Boutique publique d'un vendeur de matériaux à Lomé.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "shopName": { "type": "string" },
+        "district": { "type": "string" },
+        "description": { "type": "string" },
+        "businessPhone": { "type": "string" },
+        "rating": { "type": "number" },
+        "ordersCount": { "type": "integer" },
+        "verified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "shopName", "district", "rating", "ordersCount", "verified", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Matériau de construction vendu sur BÂTI EXPRESS (prix en FCFA).",
+      "type": "object",
+      "properties": {
+        "sellerId": { "type": "string" },
+        "sellerName": { "type": "string" },
+        "sellerDistrict": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string", "enum": ["ciment", "fer", "sable", "briques", "toles", "peinture", "carrelage", "plomberie", "electricite"] },
+        "priceFcfa": { "type": "integer" },
+        "unit": { "type": "string" },
+        "stockQty": { "type": "integer" },
+        "description": { "type": "string" },
+        "imageKey": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sellerId", "sellerName", "sellerDistrict", "name", "category", "priceFcfa", "unit", "stockQty", "description", "imageKey", "active", "createdAt", "updatedAt"]
+    },
+    "CartItem": {
+      "title": "CartItem",
+      "description": "Article dans le panier d'un client.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "category": { "type": "string" },
+        "sellerId": { "type": "string" },
+        "sellerName": { "type": "string" },
+        "unit": { "type": "string" },
+        "unitPriceFcfa": { "type": "integer" },
+        "quantity": { "type": "integer" },
+        "imageKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "productName", "category", "sellerId", "sellerName", "unit", "unitPriceFcfa", "quantity", "imageKey", "createdAt", "updatedAt"]
+    },
+    "MaterialOrder": {
+      "title": "MaterialOrder",
+      "description": "Commande de matériaux avec suivi de livraison à Lomé et commission plateforme.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "sellerId": { "type": "string" },
+        "sellerName": { "type": "string" },
+        "itemSummary": { "type": "string" },
+        "itemCount": { "type": "integer" },
+        "subtotalFcfa": { "type": "integer" },
+        "deliveryFeeFcfa": { "type": "integer" },
+        "commissionFcfa": { "type": "integer" },
+        "totalFcfa": { "type": "integer" },
+        "deliveryDistrict": { "type": "string" },
+        "deliveryAddress": { "type": "string" },
+        "paymentMethod": { "type": "string", "enum": ["tmoney", "flooz", "livraison"] },
+        "notes": { "type": "string" },
+        "status": { "type": "string", "enum": ["en_attente", "confirmee", "en_preparation", "en_livraison", "livree", "annulee"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "customerName", "customerPhone", "sellerId", "sellerName", "itemSummary", "itemCount", "subtotalFcfa", "deliveryFeeFcfa", "commissionFcfa", "totalFcfa", "deliveryDistrict", "deliveryAddress", "paymentMethod", "status", "createdAt", "updatedAt"]
+    },
+    "InstallerProfile": {
+      "title": "InstallerProfile",
+      "description": "Profil public d'un artisan / installateur bâtiment à Lomé.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "specialty": { "type": "string", "enum": ["plomberie", "electricite", "maconnerie", "peinture", "carrelage", "menuiserie"] },
+        "district": { "type": "string" },
+        "experienceYears": { "type": "integer" },
+        "hourlyRateFcfa": { "type": "integer" },
+        "calloutFeeFcfa": { "type": "integer" },
+        "bio": { "type": "string" },
+        "businessPhone": { "type": "string" },
+        "rating": { "type": "number" },
+        "jobsDone": { "type": "integer" },
+        "available": { "type": "boolean" },
+        "verified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "fullName", "specialty", "district", "experienceYears", "hourlyRateFcfa", "calloutFeeFcfa", "bio", "rating", "jobsDone", "available", "verified", "createdAt", "updatedAt"]
+    },
+    "ServiceRequest": {
+      "title": "ServiceRequest",
+      "description": "Demande d'intervention ou de devis d'installation professionnelle.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "installerId": { "type": "string" },
+        "installerName": { "type": "string" },
+        "specialty": { "type": "string", "enum": ["plomberie", "electricite", "maconnerie", "peinture", "carrelage", "menuiserie"] },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "district": { "type": "string" },
+        "address": { "type": "string" },
+        "preferredDate": { "type": "string" },
+        "status": { "type": "string", "enum": ["demandee", "devis_envoye", "acceptee", "en_cours", "terminee", "annulee"] },
+        "quoteAmountFcfa": { "type": "integer" },
+        "quoteNote": { "type": "string" },
+        "commissionFcfa": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "customerName", "customerPhone", "installerId", "installerName", "specialty", "title", "description", "district", "address", "preferredDate", "status", "createdAt", "updatedAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Taux de commission et frais de livraison configurés par l'administrateur.",
+      "type": "object",
+      "properties": {
+        "materialCommissionPct": { "type": "number" },
+        "serviceCommissionPct": { "type": "number" },
+        "baseDeliveryFeeFcfa": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["materialCommissionPct", "serviceCommissionPct", "baseDeliveryFeeFcfa", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profils utilisateurs privés (PII restreinte au propriétaire et à l'admin)"
+    },
+    "/users/{userId}/cart/{itemId}": {
+      "schema": { "$ref": "#/entities/CartItem" },
+      "description": "Panier personnel d'un client"
+    },
+    "/sellers/{sellerId}": {
+      "schema": { "$ref": "#/entities/SellerProfile" },
+      "description": "Vitrine publique des vendeurs de matériaux"
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Catalogue des matériaux de construction"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/MaterialOrder" },
+      "description": "Commandes de matériaux et suivi"
+    },
+    "/installers/{installerId}": {
+      "schema": { "$ref": "#/entities/InstallerProfile" },
+      "description": "Profils publics des installateurs professionnels"
+    },
+    "/service_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/ServiceRequest" },
+      "description": "Demandes d'installation et devis"
+    },
+    "/platform_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Paramètres globaux de commission et livraison"
+    }
+  }
+}

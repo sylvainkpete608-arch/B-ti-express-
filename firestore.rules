@@ -1,0 +1,415 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HARDENED HELPERS ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+
+    // Bootstrapped Admin (verified email required to prevent spoofing) + /admins registry
+    function isAdmin() {
+      return isSignedIn() && (
+        ('email' in request.auth.token &&
+         'email_verified' in request.auth.token &&
+         request.auth.token.email == 'sylvainkpete608@gmail.com' &&
+         request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidAccountType(val) {
+      return val is string && val in ['client', 'seller', 'installer'];
+    }
+
+    function isValidCategory(val) {
+      return val is string && val in [
+        'ciment', 'fer', 'sable', 'briques', 'toles',
+        'peinture', 'carrelage', 'plomberie', 'electricite'
+      ];
+    }
+
+    function isValidSpecialty(val) {
+      return val is string && val in [
+        'plomberie', 'electricite', 'maconnerie',
+        'peinture', 'carrelage', 'menuiserie'
+      ];
+    }
+
+    function isValidPaymentMethod(val) {
+      return val is string && val in ['tmoney', 'flooz', 'livraison'];
+    }
+
+    function isValidOrderStatus(val) {
+      return val is string && val in [
+        'en_attente', 'confirmee', 'en_preparation',
+        'en_livraison', 'livree', 'annulee'
+      ];
+    }
+
+    function isValidServiceStatus(val) {
+      return val is string && val in [
+        'demandee', 'devis_envoye', 'acceptee',
+        'en_cours', 'terminee', 'annulee'
+      ];
+    }
+
+    function isValidTimestamp(val) {
+      return val is timestamp && val <= request.time;
+    }
+
+    // --- ENTITY VALIDATORS ---
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100 &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 150)) &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 30)) &&
+        (!('district' in data) || (data.district is string && data.district.size() <= 60)) &&
+        (!('address' in data) || (data.address is string && data.address.size() <= 200)) &&
+        isValidAccountType(data.accountType) &&
+        data.suspended is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSeller(data) {
+      return data.ownerId is string && isValidId(data.ownerId) &&
+        data.shopName is string && data.shopName.size() >= 2 && data.shopName.size() <= 100 &&
+        data.district is string && data.district.size() >= 2 && data.district.size() <= 60 &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 400)) &&
+        (!('businessPhone' in data) || (data.businessPhone is string && data.businessPhone.size() <= 30)) &&
+        data.rating is number && data.rating >= 0 && data.rating <= 5 &&
+        data.ordersCount is int && data.ordersCount >= 0 && data.ordersCount <= 1000000 &&
+        data.verified is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidProduct(data) {
+      return data.sellerId is string && isValidId(data.sellerId) &&
+        data.sellerName is string && data.sellerName.size() >= 2 && data.sellerName.size() <= 100 &&
+        data.sellerDistrict is string && data.sellerDistrict.size() >= 2 && data.sellerDistrict.size() <= 60 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        isValidCategory(data.category) &&
+        data.priceFcfa is int && data.priceFcfa > 0 && data.priceFcfa <= 100000000 &&
+        data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 40 &&
+        data.stockQty is int && data.stockQty >= 0 && data.stockQty <= 100000 &&
+        data.description is string && data.description.size() <= 600 &&
+        data.imageKey is string && data.imageKey.size() >= 1 && data.imageKey.size() <= 50 &&
+        data.active is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCartItem(data) {
+      return data.productId is string && isValidId(data.productId) &&
+        data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 120 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 30 &&
+        data.sellerId is string && isValidId(data.sellerId) &&
+        data.sellerName is string && data.sellerName.size() >= 1 && data.sellerName.size() <= 100 &&
+        data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 40 &&
+        data.unitPriceFcfa is int && data.unitPriceFcfa > 0 && data.unitPriceFcfa <= 100000000 &&
+        data.quantity is int && data.quantity >= 1 && data.quantity <= 1000 &&
+        data.imageKey is string && data.imageKey.size() >= 1 && data.imageKey.size() <= 50 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidOrder(data) {
+      return data.customerId is string && isValidId(data.customerId) &&
+        data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100 &&
+        data.customerPhone is string && data.customerPhone.size() >= 4 && data.customerPhone.size() <= 30 &&
+        data.sellerId is string && isValidId(data.sellerId) &&
+        data.sellerName is string && data.sellerName.size() >= 1 && data.sellerName.size() <= 100 &&
+        data.itemSummary is string && data.itemSummary.size() >= 2 && data.itemSummary.size() <= 400 &&
+        data.itemCount is int && data.itemCount >= 1 && data.itemCount <= 500 &&
+        data.subtotalFcfa is int && data.subtotalFcfa > 0 && data.subtotalFcfa <= 500000000 &&
+        data.deliveryFeeFcfa is int && data.deliveryFeeFcfa >= 0 && data.deliveryFeeFcfa <= 500000 &&
+        data.commissionFcfa is int && data.commissionFcfa >= 0 && data.commissionFcfa <= 100000000 &&
+        data.totalFcfa is int && data.totalFcfa > 0 && data.totalFcfa <= 600000000 &&
+        data.deliveryDistrict is string && data.deliveryDistrict.size() >= 2 && data.deliveryDistrict.size() <= 60 &&
+        data.deliveryAddress is string && data.deliveryAddress.size() >= 4 && data.deliveryAddress.size() <= 250 &&
+        isValidPaymentMethod(data.paymentMethod) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 300)) &&
+        isValidOrderStatus(data.status) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidInstaller(data) {
+      return data.ownerId is string && isValidId(data.ownerId) &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
+        isValidSpecialty(data.specialty) &&
+        data.district is string && data.district.size() >= 2 && data.district.size() <= 60 &&
+        data.experienceYears is int && data.experienceYears >= 0 && data.experienceYears <= 60 &&
+        data.hourlyRateFcfa is int && data.hourlyRateFcfa >= 0 && data.hourlyRateFcfa <= 500000 &&
+        data.calloutFeeFcfa is int && data.calloutFeeFcfa >= 0 && data.calloutFeeFcfa <= 200000 &&
+        data.bio is string && data.bio.size() <= 500 &&
+        (!('businessPhone' in data) || (data.businessPhone is string && data.businessPhone.size() <= 30)) &&
+        data.rating is number && data.rating >= 0 && data.rating <= 5 &&
+        data.jobsDone is int && data.jobsDone >= 0 && data.jobsDone <= 100000 &&
+        data.available is bool &&
+        data.verified is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidServiceRequest(data) {
+      return data.customerId is string && isValidId(data.customerId) &&
+        data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100 &&
+        data.customerPhone is string && data.customerPhone.size() >= 4 && data.customerPhone.size() <= 30 &&
+        data.installerId is string && isValidId(data.installerId) &&
+        data.installerName is string && data.installerName.size() >= 1 && data.installerName.size() <= 100 &&
+        isValidSpecialty(data.specialty) &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 120 &&
+        data.description is string && data.description.size() >= 5 && data.description.size() <= 600 &&
+        data.district is string && data.district.size() >= 2 && data.district.size() <= 60 &&
+        data.address is string && data.address.size() >= 4 && data.address.size() <= 250 &&
+        data.preferredDate is string && data.preferredDate.size() >= 2 && data.preferredDate.size() <= 40 &&
+        isValidServiceStatus(data.status) &&
+        (!('quoteAmountFcfa' in data) || (data.quoteAmountFcfa is int && data.quoteAmountFcfa >= 0 && data.quoteAmountFcfa <= 500000000)) &&
+        (!('quoteNote' in data) || (data.quoteNote is string && data.quoteNote.size() <= 400)) &&
+        (!('commissionFcfa' in data) || (data.commissionFcfa is int && data.commissionFcfa >= 0 && data.commissionFcfa <= 100000000)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPlatformSettings(data) {
+      return data.materialCommissionPct is number && data.materialCommissionPct >= 0 && data.materialCommissionPct <= 30 &&
+        data.serviceCommissionPct is number && data.serviceCommissionPct >= 0 && data.serviceCommissionPct <= 30 &&
+        data.baseDeliveryFeeFcfa is int && data.baseDeliveryFeeFcfa >= 0 && data.baseDeliveryFeeFcfa <= 50000 &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    // --- ADMINS (Read self or admin; server/console write only) ---
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list, write: if false;
+    }
+
+    // --- USERS (PII isolated to owner or admin) ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() && isValidId(userId) &&
+        request.auth.uid == userId &&
+        incoming().userId == userId &&
+        incoming().suspended == false &&
+        incoming().keys().hasAll(['userId', 'fullName', 'accountType', 'suspended', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'fullName', 'email', 'phone', 'district', 'address', 'accountType', 'suspended', 'createdAt', 'updatedAt']) &&
+        isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() && isValidId(userId) && isValidUserProfile(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt && (
+          isAdmin() ||
+          (isOwner(userId) &&
+           incoming().suspended == existing().suspended &&
+           incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'email', 'phone', 'district', 'address', 'accountType', 'updatedAt']))
+        );
+
+      allow delete: if isAdmin();
+
+      // --- USER SHOPPING CART SUBCOLLECTION ---
+      match /cart/{itemId} {
+        allow get: if isValidId(userId) && isValidId(itemId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(itemId) &&
+          incoming().keys().hasAll(['productId', 'productName', 'category', 'sellerId', 'sellerName', 'unit', 'unitPriceFcfa', 'quantity', 'imageKey', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['productId', 'productName', 'category', 'sellerId', 'sellerName', 'unit', 'unitPriceFcfa', 'quantity', 'imageKey', 'createdAt', 'updatedAt']) &&
+          isValidCartItem(incoming());
+
+        allow update: if isOwner(userId) && isValidId(userId) && isValidId(itemId) &&
+          isValidCartItem(incoming()) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().productId == existing().productId &&
+          incoming().sellerId == existing().sellerId &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['quantity', 'unitPriceFcfa', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(itemId);
+      }
+    }
+
+    // --- SELLERS (Public storefront directory) ---
+    match /sellers/{sellerId} {
+      allow get: if isSignedIn() && isValidId(sellerId);
+      allow list: if isSignedIn();
+
+      allow create: if isSignedIn() && isValidId(sellerId) &&
+        request.auth.uid == sellerId &&
+        incoming().ownerId == sellerId &&
+        incoming().verified == false &&
+        incoming().ordersCount == 0 &&
+        incoming().keys().hasAll(['ownerId', 'shopName', 'district', 'rating', 'ordersCount', 'verified', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['ownerId', 'shopName', 'district', 'description', 'businessPhone', 'rating', 'ordersCount', 'verified', 'createdAt', 'updatedAt']) &&
+        isValidSeller(incoming());
+
+      allow update: if isSignedIn() && isValidId(sellerId) && isValidSeller(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt && (
+          isAdmin() ||
+          (isOwner(sellerId) &&
+           incoming().verified == existing().verified &&
+           incoming().diff(existing()).affectedKeys().hasOnly(['shopName', 'district', 'description', 'businessPhone', 'updatedAt']))
+        );
+
+      allow delete: if isAdmin();
+    }
+
+    // --- PRODUCTS (Public catalog; seller owns CRUD, admin can moderate) ---
+    match /products/{productId} {
+      allow get: if isSignedIn() && isValidId(productId);
+      allow list: if isSignedIn();
+
+      allow create: if isSignedIn() && isValidId(productId) &&
+        incoming().sellerId == request.auth.uid &&
+        incoming().keys().hasAll(['sellerId', 'sellerName', 'sellerDistrict', 'name', 'category', 'priceFcfa', 'unit', 'stockQty', 'description', 'imageKey', 'active', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['sellerId', 'sellerName', 'sellerDistrict', 'name', 'category', 'priceFcfa', 'unit', 'stockQty', 'description', 'imageKey', 'active', 'createdAt', 'updatedAt']) &&
+        isValidProduct(incoming());
+
+      allow update: if isSignedIn() && isValidId(productId) && isValidProduct(incoming()) &&
+        incoming().sellerId == existing().sellerId &&
+        incoming().createdAt == existing().createdAt && (
+          isAdmin() ||
+          (existing().sellerId == request.auth.uid &&
+           incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'priceFcfa', 'unit', 'stockQty', 'description', 'imageKey', 'active', 'sellerName', 'sellerDistrict', 'updatedAt']))
+        );
+
+      allow delete: if isSignedIn() && isValidId(productId) &&
+        (existing().sellerId == request.auth.uid || isAdmin());
+    }
+
+    // --- ORDERS (Strictly isolated to customer, seller, or admin) ---
+    match /orders/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) && (
+        existing().customerId == request.auth.uid ||
+        existing().sellerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.customerId == request.auth.uid ||
+        resource.data.sellerId == request.auth.uid ||
+        isAdmin()
+      );
+
+      allow create: if isSignedIn() && isValidId(orderId) &&
+        incoming().customerId == request.auth.uid &&
+        incoming().status == 'en_attente' &&
+        incoming().totalFcfa == incoming().subtotalFcfa + incoming().deliveryFeeFcfa &&
+        incoming().keys().hasAll(['customerId', 'customerName', 'customerPhone', 'sellerId', 'sellerName', 'itemSummary', 'itemCount', 'subtotalFcfa', 'deliveryFeeFcfa', 'commissionFcfa', 'totalFcfa', 'deliveryDistrict', 'deliveryAddress', 'paymentMethod', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['customerId', 'customerName', 'customerPhone', 'sellerId', 'sellerName', 'itemSummary', 'itemCount', 'subtotalFcfa', 'deliveryFeeFcfa', 'commissionFcfa', 'totalFcfa', 'deliveryDistrict', 'deliveryAddress', 'paymentMethod', 'notes', 'status', 'createdAt', 'updatedAt']) &&
+        isValidOrder(incoming());
+
+      allow update: if isSignedIn() && isValidId(orderId) && isValidOrder(incoming()) &&
+        incoming().customerId == existing().customerId &&
+        incoming().sellerId == existing().sellerId &&
+        incoming().createdAt == existing().createdAt && (
+          isAdmin() ||
+          // Lock terminal statuses for non-admins
+          (!(existing().status in ['livree', 'annulee']) && (
+            // Customer can only cancel an order while still en_attente
+            (existing().customerId == request.auth.uid &&
+             existing().status == 'en_attente' &&
+             incoming().status == 'annulee' &&
+             incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+            // Seller updates fulfillment status
+            (existing().sellerId == request.auth.uid &&
+             incoming().status in ['confirmee', 'en_preparation', 'en_livraison', 'livree', 'annulee'] &&
+             incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+          ))
+        );
+
+      allow delete: if isAdmin();
+    }
+
+    // --- INSTALLERS (Public directory of skilled trades) ---
+    match /installers/{installerId} {
+      allow get: if isSignedIn() && isValidId(installerId);
+      allow list: if isSignedIn();
+
+      allow create: if isSignedIn() && isValidId(installerId) &&
+        request.auth.uid == installerId &&
+        incoming().ownerId == installerId &&
+        incoming().verified == false &&
+        incoming().jobsDone == 0 &&
+        incoming().keys().hasAll(['ownerId', 'fullName', 'specialty', 'district', 'experienceYears', 'hourlyRateFcfa', 'calloutFeeFcfa', 'bio', 'rating', 'jobsDone', 'available', 'verified', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['ownerId', 'fullName', 'specialty', 'district', 'experienceYears', 'hourlyRateFcfa', 'calloutFeeFcfa', 'bio', 'businessPhone', 'rating', 'jobsDone', 'available', 'verified', 'createdAt', 'updatedAt']) &&
+        isValidInstaller(incoming());
+
+      allow update: if isSignedIn() && isValidId(installerId) && isValidInstaller(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt && (
+          isAdmin() ||
+          (isOwner(installerId) &&
+           incoming().verified == existing().verified &&
+           incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'specialty', 'district', 'experienceYears', 'hourlyRateFcfa', 'calloutFeeFcfa', 'bio', 'businessPhone', 'available', 'updatedAt']))
+        );
+
+      allow delete: if isAdmin();
+    }
+
+    // --- SERVICE REQUESTS & QUOTATIONS (Strictly isolated to customer, installer, or admin) ---
+    match /service_requests/{requestId} {
+      allow get: if isSignedIn() && isValidId(requestId) && (
+        existing().customerId == request.auth.uid ||
+        existing().installerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.customerId == request.auth.uid ||
+        resource.data.installerId == request.auth.uid ||
+        isAdmin()
+      );
+
+      allow create: if isSignedIn() && isValidId(requestId) &&
+        incoming().customerId == request.auth.uid &&
+        incoming().status == 'demandee' &&
+        incoming().keys().hasAll(['customerId', 'customerName', 'customerPhone', 'installerId', 'installerName', 'specialty', 'title', 'description', 'district', 'address', 'preferredDate', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['customerId', 'customerName', 'customerPhone', 'installerId', 'installerName', 'specialty', 'title', 'description', 'district', 'address', 'preferredDate', 'status', 'quoteAmountFcfa', 'quoteNote', 'commissionFcfa', 'createdAt', 'updatedAt']) &&
+        isValidServiceRequest(incoming());
+
+      allow update: if isSignedIn() && isValidId(requestId) && isValidServiceRequest(incoming()) &&
+        incoming().customerId == existing().customerId &&
+        incoming().installerId == existing().installerId &&
+        incoming().createdAt == existing().createdAt && (
+          isAdmin() ||
+          // Lock terminal statuses for non-admins
+          (!(existing().status in ['terminee', 'annulee']) && (
+            // Customer can accept a sent quote or cancel before en_cours
+            (existing().customerId == request.auth.uid &&
+             ((existing().status == 'devis_envoye' && incoming().status == 'acceptee') ||
+              (existing().status in ['demandee', 'devis_envoye'] && incoming().status == 'annulee')) &&
+             incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+            // Installer sends quotation or advances booking progress
+            (existing().installerId == request.auth.uid &&
+             incoming().status in ['devis_envoye', 'en_cours', 'terminee', 'annulee'] &&
+             incoming().diff(existing()).affectedKeys().hasOnly(['status', 'quoteAmountFcfa', 'quoteNote', 'commissionFcfa', 'updatedAt']))
+          ))
+        );
+
+      allow delete: if isAdmin();
+    }
+
+    // --- PLATFORM SETTINGS (Readable by signed-in users, editable only by Admin) ---
+    match /platform_settings/{settingId} {
+      allow get: if isSignedIn() && isValidId(settingId);
+      allow list: if false;
+      allow create, update: if isSignedIn() && isValidId(settingId) && isAdmin() &&
+        incoming().keys().hasAll(['materialCommissionPct', 'serviceCommissionPct', 'baseDeliveryFeeFcfa', 'updatedAt']) &&
+        incoming().keys().hasOnly(['materialCommissionPct', 'serviceCommissionPct', 'baseDeliveryFeeFcfa', 'updatedAt']) &&
+        isValidPlatformSettings(incoming());
+      allow delete: if false;
+    }
+  }
+}

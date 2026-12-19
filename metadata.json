@@ -1,0 +1,6 @@
+{
+  "name": "BÂTI EXPRESS",
+  "description": "Marketplace de matériaux de construction et services d'installation professionnels à Lomé, Togo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,403 @@
+package com.example.data
+
+object CatalogSeedData {
+
+    val showcaseSellers: List<SellerProfile> = listOf(
+        SellerProfile(
+            id = "seller_cimtogo_depot",
+            ownerId = "seller_cimtogo_depot",
+            shopName = "Dépôt Bâtisseur Tokoin",
+            district = "Tokoin",
+            description = "Fournisseur agréé ciment CIMTOGO, fer à béton HA et agrégats. Livraison rapide par camion benne dans tout Lomé.",
+            businessPhone = MON_NUMERO,
+            rating = 4.9,
+            ordersCount = 214,
+            verified = true
+        ),
+        SellerProfile(
+            id = "seller_agoe_metal",
+            ownerId = "seller_agoe_metal",
+            shopName = "Togo Métal & Toiture",
+            district = "Agoè-Nyivé",
+            description = "Spécialiste tôles bac alu, fers torsadés, charpente et profilés de qualité supérieure pour chantiers résidentiels.",
+            businessPhone = MON_NUMERO,
+            rating = 4.8,
+            ordersCount = 148,
+            verified = true
+        ),
+        SellerProfile(
+            id = "seller_hedzranawoe_deco",
+            ownerId = "seller_hedzranawoe_deco",
+            shopName = "Prestige Finitions Lomé",
+            district = "Hédzranawoé",
+            description = "Peintures acryliques tropicalisées, carreaux grès cérame, sanitaire, plomberie PVC/PER et matériel électrique certifié.",
+            businessPhone = MON_NUMERO,
+            rating = 4.9,
+            ordersCount = 186,
+            verified = true
+        )
+    )
+
+    val showcaseProducts: List<Product> = listOf(
+        // Ciment
+        Product(
+            id = "prod_cimtogo_cpj45",
+            sellerId = "seller_cimtogo_depot",
+            sellerName = "Dépôt Bâtisseur Tokoin",
+            sellerDistrict = "Tokoin",
+            name = "Ciment CIMTOGO CPJ 45",
+            category = ProductCategory.CIMENT.code,
+            priceFcfa = 4200,
+            unit = "Sac de 50 kg",
+            stockQty = 850,
+            description = "Ciment haute résistance idéal pour dalles, poutres, poteaux et fondations armées. Stock frais livré sous 24h. Prix selon qualité, confirmez sur WhatsApp $MON_NUMERO_LOCAL",
+            imageKey = "ciment",
+            active = true
+        ),
+        Product(
+            id = "prod_wacem_cpj35",
+            sellerId = "seller_cimtogo_depot",
+            sellerName = "Dépôt Bâtisseur Tokoin",
+            sellerDistrict = "Tokoin",
+            name = "Ciment WACEM CPJ 35",
+            category = ProductCategory.CIMENT.code,
+            priceFcfa = 4350,
+            unit = "Sac de 50 kg",
+            stockQty = 620,
+            description = "Ciment polyvalent adapté aux travaux de maçonnerie courante, crépissage et pose de parpaings.",
+            imageKey = "ciment",
+            active = true
+        ),
+        // Fer à béton
+        Product(
+            id = "prod_fer_ha12",
+            sellerId = "seller_agoe_metal",
+            sellerName = "Togo Métal & Toiture",
+            sellerDistrict = "Agoè-Nyivé",
+            name = "Fer à béton HA 12 mm",
+            category = ProductCategory.FER.code,
+            priceFcfa = 5800,
+            unit = "Barre de 12 m",
+            stockQty = 400,
+            description = "Acier haute adhérence FeE500 conforme aux normes de structure. Idéal pour semelles, longrines et dalles.",
+            imageKey = "fer",
+            active = true
+        ),
+        Product(
+            id = "prod_fer_ha10",
+            sellerId = "seller_agoe_metal",
+            sellerName = "Togo Métal & Toiture",
+            sellerDistrict = "Agoè-Nyivé",
+            name = "Fer à béton HA 10 mm",
+            category = ProductCategory.FER.code,
+            priceFcfa = 4150,
+            unit = "Barre de 12 m",
+            stockQty = 540,
+            description = "Barre nervurée HA 10 mm pour chaînages horizontaux, linteaux et armatures de dalles légères.",
+            imageKey = "fer",
+            active = true
+        ),
+        // Sable & Gravier
+        Product(
+            id = "prod_sable_silice",
+            sellerId = "seller_cimtogo_depot",
+            sellerName = "Dépôt Bâtisseur Tokoin",
+            sellerDistrict = "Tokoin",
+            name = "Sable de lagune lavé",
+            category = ProductCategory.SABLE.code,
+            priceFcfa = 75000,
+            unit = "Voyage 10 m³",
+            stockQty = 32,
+            description = "Sable propre calibré sans argile, parfait pour enduits lisses, chapes et mortiers de maçonnerie. Livraison benne incluse.",
+            imageKey = "sable",
+            active = true
+        ),
+        Product(
+            id = "prod_gravier_concasse",
+            sellerId = "seller_cimtogo_depot",
+            sellerName = "Dépôt Bâtisseur Tokoin",
+            sellerDistrict = "Tokoin",
+            name = "Gravier concassé 5/15",
+            category = ProductCategory.SABLE.code,
+            priceFcfa = 115000,
+            unit = "Voyage 10 m³",
+            stockQty = 20,
+            description = "Granulat granitique concassé pour béton armé à haute résistance mécanique.",
+            imageKey = "sable",
+            active = true
+        ),
+        // Briques & Parpaings
+        Product(
+            id = "prod_parpaing_15",
+            sellerId = "seller_cimtogo_depot",
+            sellerName = "Dépôt Bâtisseur Tokoin",
+            sellerDistrict = "Tokoin",
+            name = "Parpaings creux 15×20×40",
+            category = ProductCategory.BRIQUES.code,
+            priceFcfa = 375,
+            unit = "Unité",
+            stockQty = 9500,
+            description = "Blocs vibrés haute densité séchés 21 jours pour murs porteurs et clôtures durables.",
+            imageKey = "briques",
+            active = true
+        ),
+        Product(
+            id = "prod_brique_12",
+            sellerId = "seller_cimtogo_depot",
+            sellerName = "Dépôt Bâtisseur Tokoin",
+            sellerDistrict = "Tokoin",
+            name = "Parpaings creux 12×20×40",
+            category = ProductCategory.BRIQUES.code,
+            priceFcfa = 325,
+            unit = "Unité",
+            stockQty = 7200,
+            description = "Idéal pour cloisons intérieures et séparations de pièces.",
+            imageKey = "briques",
+            active = true
+        ),
+        // Tôles & Toiture
+        Product(
+            id = "prod_tole_bac_alu",
+            sellerId = "seller_agoe_metal",
+            sellerName = "Togo Métal & Toiture",
+            sellerDistrict = "Agoè-Nyivé",
+            name = "Tôle Bac Alu 0,45 mm",
+            category = ProductCategory.TOLES.code,
+            priceFcfa = 14800,
+            unit = "Feuille 3 m",
+            stockQty = 310,
+            description = "Tôle nervurée anti-corrosion résistante au climat côtier de Lomé. Garantie 15 ans.",
+            imageKey = "toles",
+            active = true
+        ),
+        Product(
+            id = "prod_tole_tuile",
+            sellerId = "seller_agoe_metal",
+            sellerName = "Togo Métal & Toiture",
+            sellerDistrict = "Agoè-Nyivé",
+            name = "Tôle Tuile Galvanisée",
+            category = ProductCategory.TOLES.code,
+            priceFcfa = 18500,
+            unit = "Feuille 2,4 m",
+            stockQty = 190,
+            description = "Finition esthétique effet tuile terre cuite, revêtement laqué anti-UV et anti-bruit.",
+            imageKey = "toles",
+            active = true
+        ),
+        // Peinture
+        Product(
+            id = "prod_peinture_acrylique",
+            sellerId = "seller_hedzranawoe_deco",
+            sellerName = "Prestige Finitions Lomé",
+            sellerDistrict = "Hédzranawoé",
+            name = "Peinture Acrylique Satin 20L",
+            category = ProductCategory.PEINTURE.code,
+            priceFcfa = 36500,
+            unit = "Seau de 20 L",
+            stockQty = 85,
+            description = "Peinture lavable haut pouvoir couvrant, résistante à l'humidité tropicale. Blanc pur et 24 teintes disponibles.",
+            imageKey = "peinture",
+            active = true
+        ),
+        Product(
+            id = "prod_peinture_facade",
+            sellerId = "seller_hedzranawoe_deco",
+            sellerName = "Prestige Finitions Lomé",
+            sellerDistrict = "Hédzranawoé",
+            name = "Peinture Façade Anti-UV 20L",
+            category = ProductCategory.PEINTURE.code,
+            priceFcfa = 42000,
+            unit = "Seau de 20 L",
+            stockQty = 60,
+            description = "Protection extérieure imperméable spéciale façades exposées au soleil et aux embruns marins.",
+            imageKey = "peinture",
+            active = true
+        ),
+        // Carrelage
+        Product(
+            id = "prod_carrelage_60",
+            sellerId = "seller_hedzranawoe_deco",
+            sellerName = "Prestige Finitions Lomé",
+            sellerDistrict = "Hédzranawoé",
+            name = "Carreaux Grès Cérame 60×60",
+            category = ProductCategory.CARRELAGE.code,
+            priceFcfa = 11500,
+            unit = "Carton 1,44 m²",
+            stockQty = 420,
+            description = "Finition marbre clair poli rectifié, haute résistance au passage pour salons, bureaux et chambres.",
+            imageKey = "carrelage",
+            active = true
+        ),
+        Product(
+            id = "prod_carrelage_sol_ext",
+            sellerId = "seller_hedzranawoe_deco",
+            sellerName = "Prestige Finitions Lomé",
+            sellerDistrict = "Hédzranawoé",
+            name = "Carreaux Antidérapants 45×45",
+            category = ProductCategory.CARRELAGE.code,
+            priceFcfa = 8900,
+            unit = "Carton 1,62 m²",
+            stockQty = 280,
+            description = "Revêtement extérieur antidérapant R11 pour terrasses, cours et salles de bains.",
+            imageKey = "carrelage",
+            active = true
+        ),
+        // Plomberie
+        Product(
+            id = "prod_tuyau_pvc_100",
+            sellerId = "seller_hedzranawoe_deco",
+            sellerName = "Prestige Finitions Lomé",
+            sellerDistrict = "Hédzranawoé",
+            name = "Tuyau PVC Évacuation Ø100",
+            category = ProductCategory.PLOMBERIE.code,
+            priceFcfa = 4800,
+            unit = "Barre de 4 m",
+            stockQty = 350,
+            description = "PVC épais haute pression pour réseaux d'eaux usées et descentes d'eaux pluviales.",
+            imageKey = "plomberie",
+            active = true
+        ),
+        Product(
+            id = "prod_kit_robinetterie",
+            sellerId = "seller_hedzranawoe_deco",
+            sellerName = "Prestige Finitions Lomé",
+            sellerDistrict = "Hédzranawoé",
+            name = "Colonne Douche Inox Complète",
+            category = ProductCategory.PLOMBERIE.code,
+            priceFcfa = 34000,
+            unit = "Kit complet",
+            stockQty = 45,
+            description = "Mitigeur thermostatique chromé, pommeau pluie XXL et douchette réglable anti-calcaire.",
+            imageKey = "plomberie",
+            active = true
+        ),
+        // Électricité
+        Product(
+            id = "prod_cable_25mm",
+            sellerId = "seller_hedzranawoe_deco",
+            sellerName = "Prestige Finitions Lomé",
+            sellerDistrict = "Hédzranawoé",
+            name = "Câble Cuivre TH 2,5 mm²",
+            category = ProductCategory.ELECTRICITE.code,
+            priceFcfa = 24500,
+            unit = "Rouleau 100 m",
+            stockQty = 160,
+            description = "Cuivre pur 99,9% certifié CE pour circuits de prises 16A et climatiseurs résidentiels.",
+            imageKey = "electricite",
+            active = true
+        ),
+        Product(
+            id = "prod_tableau_elec",
+            sellerId = "seller_hedzranawoe_deco",
+            sellerName = "Prestige Finitions Lomé",
+            sellerDistrict = "Hédzranawoé",
+            name = "Coffret Électrique 12 Modules",
+            category = ProductCategory.ELECTRICITE.code,
+            priceFcfa = 29500,
+            unit = "Coffret équipé",
+            stockQty = 75,
+            description = "Tableau pré-équipé avec interrupteur différentiel 30mA et disjoncteurs divisionnaires de sécurité.",
+            imageKey = "electricite",
+            active = true
+        )
+    )
+
+    val showcaseInstallers: List<InstallerProfile> = listOf(
+        InstallerProfile(
+            id = "pro_plombier_kossi",
+            ownerId = "pro_plombier_kossi",
+            fullName = "Kossi Agbémadji",
+            specialty = ServiceSpecialty.PLOMBERIE.code,
+            district = "Tokoin",
+            experienceYears = 11,
+            hourlyRateFcfa = 4500,
+            calloutFeeFcfa = 5000,
+            bio = "Plombier sanitaire certifié : réseaux PER/PPR, installation salles de bain complètes, châteaux d'eau et surpresseurs.",
+            businessPhone = MON_NUMERO,
+            rating = 4.9,
+            jobsDone = 96,
+            available = true,
+            verified = true
+        ),
+        InstallerProfile(
+            id = "pro_elec_komla",
+            ownerId = "pro_elec_komla",
+            fullName = "Komla Mensah",
+            specialty = ServiceSpecialty.ELECTRICITE.code,
+            district = "Hédzranawoé",
+            experienceYears = 9,
+            hourlyRateFcfa = 5000,
+            calloutFeeFcfa = 6000,
+            bio = "Électricien bâtiment & solaire : câblage villas, tableaux triphasés, inverseurs automatiques et panneaux photovoltaïques.",
+            businessPhone = MON_NUMERO,
+            rating = 4.9,
+            jobsDone = 112,
+            available = true,
+            verified = true
+        ),
+        InstallerProfile(
+            id = "pro_macon_yao",
+            ownerId = "pro_macon_yao",
+            fullName = "Yao Amegbo",
+            specialty = ServiceSpecialty.MACONNERIE.code,
+            district = "Adidogomé",
+            experienceYears = 14,
+            hourlyRateFcfa = 5500,
+            calloutFeeFcfa = 7500,
+            bio = "Chef maçon expérimenté : fondations, élévation murs R+1/R+2, coulage dalles et crépissage haute précision.",
+            businessPhone = MON_NUMERO,
+            rating = 4.8,
+            jobsDone = 143,
+            available = true,
+            verified = true
+        ),
+        InstallerProfile(
+            id = "pro_peintre_ama",
+            ownerId = "pro_peintre_ama",
+            fullName = "Ama Lawson",
+            specialty = ServiceSpecialty.PEINTURE.code,
+            district = "Nyékonakpoè",
+            experienceYears = 8,
+            hourlyRateFcfa = 4000,
+            calloutFeeFcfa = 4500,
+            bio = "Peintre décoratrice & façadière : enduit lissé, peintures satinées, effets décoratifs stucco et étanchéité façades.",
+            businessPhone = MON_NUMERO,
+            rating = 5.0,
+            jobsDone = 84,
+            available = true,
+            verified = true
+        ),
+        InstallerProfile(
+            id = "pro_carreleur_koffi",
+            ownerId = "pro_carreleur_koffi",
+            fullName = "Koffi Dossou",
+            specialty = ServiceSpecialty.CARRELAGE.code,
+            district = "Baguida",
+            experienceYears = 10,
+            hourlyRateFcfa = 4500,
+            calloutFeeFcfa = 5000,
+            bio = "Maître carreleur : pose grès cérame grand format 60×60 et 120×60, faïence murale, joints époxy et terrasses.",
+            businessPhone = MON_NUMERO,
+            rating = 4.8,
+            jobsDone = 79,
+            available = true,
+            verified = true
+        ),
+        InstallerProfile(
+            id = "pro_menuisier_kodjo",
+            ownerId = "pro_menuisier_kodjo",
+            fullName = "Kodjo Akpabli",
+            specialty = ServiceSpecialty.MENUISERIE.code,
+            district = "Agoè-Nyivé",
+            experienceYears = 12,
+            hourlyRateFcfa = 5000,
+            calloutFeeFcfa = 6000,
+            bio = "Menuisier bois & aluminium : charpentes toiture, portes blindées/massives, baies vitrées coulissantes et cuisines sur mesure.",
+            businessPhone = MON_NUMERO,
+            rating = 4.9,
+            jobsDone = 91,
+            available = true,
+            verified = true
+        )
+    )
+}
