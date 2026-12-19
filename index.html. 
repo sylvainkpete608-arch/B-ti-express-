@@ -1,0 +1,361 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="BÂTI EXPRESS : vente de matériaux de construction et installation bâtiment à Lomé, Togo.">
+<title>BÂTI EXPRESS | Construisez mieux</title>
+
+<style>
+:root {
+  --navy:#061d32;
+  --blue:#0c2d49;
+  --orange:#ff7900;
+  --light:#f4f7fa;
+  --text:#263746;
+}
+* {box-sizing:border-box;margin:0;padding:0}
+body {
+  font-family:Arial,sans-serif;
+  background:var(--light);
+  color:var(--text);
+}
+header {
+  background:var(--navy);
+  color:white;
+  padding:18px 7%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:15px;
+}
+.logo {font-size:23px;font-weight:bold}
+.logo span {color:var(--orange)}
+nav {display:flex;gap:20px;flex-wrap:wrap}
+nav a {color:white;text-decoration:none;font-size:14px}
+.hero {
+  background:linear-gradient(90deg,rgba(3,23,41,.94),rgba(3,23,41,.45)),
+  url('https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=1400') center/cover;
+  color:white;
+  padding:90px 8%;
+}
+.hero h1 {font-size:40px;max-width:600px;margin-bottom:15px}
+.hero p {font-size:17px;line-height:1.6;max-width:550px}
+.btn {
+  display:inline-block;
+  background:var(--orange);
+  color:white;
+  padding:14px 22px;
+  border:0;
+  border-radius:8px;
+  text-decoration:none;
+  font-weight:bold;
+  cursor:pointer;
+  margin-top:20px;
+}
+.container {max-width:1150px;margin:auto;padding:45px 18px}
+h2 {color:var(--navy);margin-bottom:22px}
+.search {
+  width:100%;
+  padding:16px;
+  border:1px solid #ddd;
+  border-radius:10px;
+  font-size:16px;
+  margin-bottom:25px;
+}
+.categories {
+  display:flex;
+  gap:10px;
+  overflow-x:auto;
+  padding-bottom:18px;
+}
+.categories button {
+  border:0;
+  padding:11px 18px;
+  border-radius:25px;
+  background:white;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.categories button.active {
+  background:var(--navy);
+  color:white;
+}
+.products {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:20px;
+}
+.card {
+  background:white;
+  border-radius:13px;
+  overflow:hidden;
+  box-shadow:0 3px 15px #0000000c;
+}
+.card img {
+  width:100%;
+  height:165px;
+  object-fit:cover;
+}
+.card-content {padding:16px}
+.card h3 {font-size:16px;margin-bottom:10px}
+.price {color:var(--orange);font-size:19px;font-weight:bold}
+.small {color:#78838c;font-size:13px;margin-top:8px}
+.add {
+  width:100%;
+  padding:12px;
+  margin-top:14px;
+  border:0;
+  border-radius:7px;
+  background:var(--navy);
+  color:white;
+  cursor:pointer;
+}
+.add:hover {background:var(--orange)}
+.services {
+  background:#eaf0f5;
+}
+.service-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:18px;
+}
+.service {
+  background:white;
+  padding:25px;
+  border-radius:12px;
+}
+.service .emoji {font-size:30px}
+.service h3 {margin:12px 0}
+.contact {
+  background:var(--navy);
+  color:white;
+  text-align:center;
+  padding:55px 20px;
+}
+.contact h2 {color:white}
+footer {
+  background:#031322;
+  color:#ccc;
+  text-align:center;
+  padding:25px;
+  font-size:13px;
+}
+.whatsapp {
+  position:fixed;
+  bottom:22px;
+  right:20px;
+  background:#16c763;
+  color:white;
+  text-decoration:none;
+  padding:16px;
+  border-radius:50px;
+  font-weight:bold;
+  box-shadow:0 4px 12px #0003;
+  z-index:5;
+}
+#cart {
+  position:fixed;
+  bottom:85px;
+  right:20px;
+  background:var(--orange);
+  color:white;
+  border:0;
+  border-radius:50px;
+  padding:14px 20px;
+  cursor:pointer;
+  z-index:5;
+}
+@media(max-width:600px) {
+  .hero {padding:65px 7%}
+  .hero h1 {font-size:30px}
+  nav {gap:12px}
+  nav a {font-size:12px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">BÂTI <span>EXPRESS</span></div>
+  <nav>
+    <a href="#accueil">Accueil</a>
+    <a href="#boutique">Boutique</a>
+    <a href="#services">Services</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<section class="hero" id="accueil">
+  <h1>Construisez mieux, achetez vite.</h1>
+  <p>
+    Achetez vos matériaux de construction et trouvez
+    des professionnels qualifiés pour vos travaux
+    de bâtiment à Lomé, Togo.
+  </p>
+  <a href="#boutique" class="btn">Découvrir la boutique</a>
+</section>
+
+<section class="container" id="boutique">
+  <h2>Notre boutique</h2>
+
+  <input class="search" id="search"
+    placeholder="🔍 Rechercher ciment, fer, tôle, peinture..."
+    oninput="renderProducts()">
+
+  <div class="categories" id="categories">
+    <button class="active" onclick="setCategory('Tous',this)">Tous</button>
+    <button onclick="setCategory('Ciment',this)">🏠 Ciment</button>
+    <button onclick="setCategory('Fer',this)">🔩 Fer</button>
+    <button onclick="setCategory('Sable',this)">🟠 Sable</button>
+    <button onclick="setCategory('Tôle',this)">🏗️ Tôles</button>
+    <button onclick="setCategory('Peinture',this)">🎨 Peinture</button>
+    <button onclick="setCategory('Carrelage',this)">🧱 Carrelage</button>
+  </div>
+
+  <h2>Matériaux disponibles</h2>
+  <div class="products" id="products"></div>
+</section>
+
+<section class="services" id="services">
+  <div class="container">
+    <h2>Nos services d'installation</h2>
+    <div class="service-grid">
+      <div class="service">
+        <div class="emoji">🔧</div>
+        <h3>Plomberie</h3>
+        <p>Installation et réparation des systèmes d'eau.</p>
+      </div>
+      <div class="service">
+        <div class="emoji">💡</div>
+        <h3>Électricité</h3>
+        <p>Installation électrique et dépannage.</p>
+      </div>
+      <div class="service">
+        <div class="emoji">🧱</div>
+        <h3>Maçonnerie</h3>
+        <p>Construction et rénovation de bâtiments.</p>
+      </div>
+      <div class="service">
+        <div class="emoji">🎨</div>
+        <h3>Peinture</h3>
+        <p>Travaux de peinture intérieure et extérieure.</p>
+      </div>
+      <div class="service">
+        <div class="emoji">🏠</div>
+        <h3>Carrelage</h3>
+        <p>Pose de carreaux et finitions.</p>
+      </div>
+      <div class="service">
+        <div class="emoji">🪚</div>
+        <h3>Menuiserie</h3>
+        <p>Travaux de menuiserie et aménagement.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <h2>Besoin d'un devis ?</h2>
+  <p>Contactez BÂTI EXPRESS pour vos achats et installations.</p>
+  <p style="margin-top:15px">📍 Lomé, Togo</p>
+  <p>📞 +228 71 01 54 59</p>
+  <a class="btn" href="https://wa.me/22871015459">
+    Nous contacter sur WhatsApp
+  </a>
+</section>
+
+<footer>
+  <p>© 2026 BÂTI EXPRESS - Lomé, Togo</p>
+  <p>Construisez mieux, achetez vite, installez facilement.</p>
+</footer>
+
+<button id="cart" onclick="showCart()">
+  🛒 Panier (<span id="count">0</span>)
+</button>
+
+<a class="whatsapp" href="https://wa.me/22871015459">
+  WhatsApp
+</a>
+
+<script>
+const products = [
+  {name:"Ciment CIMTOGO CPJ 45",category:"Ciment",price:4200,unit:"Sac de 50 kg",image:"https://images.unsplash.com/photo-1513467655676-561b7d489a88?w=500"},
+  {name:"Ciment WACEM CPJ 35",category:"Ciment",price:4350,unit:"Sac de 50 kg",image:"https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=500"},
+  {name:"Fer à béton",category:"Fer",price:5500,unit:"Prix à confirmer selon diamètre",image:"https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?w=500"},
+  {name:"Sable de construction",category:"Sable",price:25000,unit:"Prix indicatif par chargement",image:"https://images.unsplash.com/photo-1516937941344-00b4e0337589?w=500"},
+  {name:"Tôle de couverture",category:"Tôle",price:6500,unit:"Prix indicatif",image:"https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=500"},
+  {name:"Peinture bâtiment",category:"Peinture",price:12000,unit:"Prix indicatif par pot",image:"https://images.unsplash.com/photo-1562259949-e8e7689d7828?w=500"},
+  {name:"Carrelage",category:"Carrelage",price:8500,unit:"Prix indicatif par carton",image:"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=500"}
+];
+
+let category = "Tous";
+let cart = [];
+
+function setCategory(value,button) {
+  category=value;
+  document.querySelectorAll(".categories button")
+    .forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  renderProducts();
+}
+
+function renderProducts() {
+  const query=document.getElementById("search").value.toLowerCase();
+  const filtered=products.filter(p=>
+    (category==="Tous" || p.category===category) &&
+    p.name.toLowerCase().includes(query)
+  );
+
+  document.getElementById("products").innerHTML =
+    filtered.map((p)=>{
+      const index=products.indexOf(p);
+      return `
+        <article class="card">
+          <img src="${p.image}" alt="${p.name}" loading="lazy">
+          <div class="card-content">
+            <h3>${p.name}</h3>
+            <div class="price">${p.price.toLocaleString("fr-FR")} FCFA</div>
+            <p class="small">${p.unit}</p>
+            <p class="small">📍 Lomé, Togo</p>
+            <button class="add" onclick="addToCart(${index})">
+              🛒 Ajouter au panier
+            </button>
+          </div>
+        </article>`;
+    }).join("") || "<p>Aucun produit trouvé.</p>";
+}
+
+function addToCart(index) {
+  cart.push(products[index]);
+  document.getElementById("count").textContent=cart.length;
+  alert("Produit ajouté au panier !");
+}
+
+function showCart() {
+  if(cart.length===0) {
+    alert("Votre panier est vide.");
+    return;
+  }
+
+  const total=cart.reduce((sum,p)=>sum+p.price,0);
+  const message="Bonjour BÂTI EXPRESS, je souhaite commander :\n"+
+    cart.map(p=>"- "+p.name+" : "+p.price+" FCFA").join("\n")+
+    "\nTotal indicatif : "+total+" FCFA";
+
+  if(confirm(message+"\n\nEnvoyer cette commande sur WhatsApp ?")) {
+    window.open(
+      "https://wa.me/22871015459?text="+encodeURIComponent(message),
+      "_blank"
+    );
+  }
+}
+
+renderProducts();
+</script>
+
+</body>
+</html>
